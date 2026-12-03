@@ -2,13 +2,13 @@
 
 ## Phase 1 — Child initialization
 
-- [ ] Validate command-line arguments
+- [x] Validate command-line arguments
 - [x] Create child using fork()
 - [x] Sync parent and child without sleep()
 - [x] Close unused file descriptors
 - [x] Execute target using execve()
 - [x] Handle execve() failure using _exit()
-- [ ] Test valid and invalid executable paths
+- [x] Test valid and invalid executable paths
 
 ## Phase 2 — Parent initialization
 
