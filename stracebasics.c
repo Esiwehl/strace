@@ -30,6 +30,7 @@ void child(int fd[2], char *argv[], char **envp)
     printf("Still executing child function\n");
     execve(argv[1], &argv[1], envp);
     perror("execve");
+    _exit(1);
 }
 
 pid_t safe_waitpid(pid_t pid, int *status, int options)
