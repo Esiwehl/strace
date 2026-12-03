@@ -4,10 +4,10 @@
 
 - [ ] Validate command-line arguments
 - [x] Create child using fork()
-- [ ] Sync parent and child without sleep()
-- [ ] Close unused file descriptors
-- [ ] Execute target using execve()
-- [ ] Handle execve() failure using _exit()
+- [x] Sync parent and child without sleep()
+- [x] Close unused file descriptors
+- [x] Execute target using execve()
+- [x] Handle execve() failure using _exit()
 - [ ] Test valid and invalid executable paths
 
 ## Phase 2 — Parent initialization

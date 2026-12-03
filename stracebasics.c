@@ -10,12 +10,26 @@
 #include <sys/ptrace.h>
 #include <signal.h>
 
-void child(void)
+void child(int fd[2], char *argv[], char **envp)
 {
-    sleep(3);
+    char c;
+    printf("Hi, I am child my id is %d\n", getpid());
     printf("Executing child function\n");
+    close(fd[1]);
+    
+    ssize_t read_bytes = read(fd[0], &c, 1);
+
+    if (read_bytes < 0)
+    {
+        perror("read");
+        return ;
+    }
+
+    close(fd[0]);
+
     printf("Still executing child function\n");
-    printf("Child: My PID is %d\n", getpid());
+    execve(argv[1], &argv[1], envp);
+    perror("execve");
 }
 
 pid_t safe_waitpid(pid_t pid, int *status, int options)
@@ -87,18 +101,30 @@ void parent(int pid){
     return ;
 }
 
-int main()
+int main(int argc, char **argv, char **envp)
 {
-    pid_t pid = fork();
+    int fd[2];
+    
+    if (argc < 2)
+    {
+        printf("this ain't the way menn\n");
+        return (-1);
+    }
 
+    if (pipe(fd) == -1)
+    {
+        perror("pipe");
+        return 1;
+    }
+
+    pid_t pid = fork();
     if (pid == 0)
     {
-        printf("Hi, I am child my id is %d\n", getpid());
-        child();
-        strerror(errno);
+        child(fd, argv, envp);
         return (42);
     }
 
+    close(fd[0]);
     if (ptrace(PTRACE_SEIZE, pid, NULL, (void *)PTRACE_O_TRACESYSGOOD) == -1)
     {
         perror("PTRACE_SEIZE");
@@ -109,6 +135,8 @@ int main()
         perror("PTRACE_INTERRUPT");
         return 1;
     }
+
+    close(fd[1]);
 
     parent(pid);
     return (0);
